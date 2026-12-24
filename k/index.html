@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Личный кабинет ученика</title>
+<meta name="claude:search" content="Личный кабинет ученика индивидуальных занятий по танцам: вход по личному коду, затем абонемент, домашка с галочками, цели по шагам, прогресс, журнал уроков и видео с занятий. Белая минималистичная страница в стиле премиального приложения.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--soft:#f5f5f4;--line:#e7e5e4;--ink:#111111;--mute:#78716c;--dark:#111111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+/* вход */
+#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
+.box{width:min(100%,380px);text-align:center}
+.mark{font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--mute)}
+.box h1{font-size:clamp(32px,9vw,40px);line-height:1.08;letter-spacing:-.03em;margin:14px 0 10px;font-weight:800}
+.box p{color:var(--mute);margin:0 0 28px}
+.box input{width:100%;height:56px;border:1.5px solid var(--line);border-radius:14px;padding:0 18px;font-size:18px;font-weight:700;letter-spacing:.12em;text-align:center;text-transform:uppercase;background:var(--soft);outline:none;transition:border-color .2s}
+.box input:focus{border-color:var(--ink);background:#fff}
+.btn{width:100%;height:56px;border:0;border-radius:14px;background:var(--dark);color:#fff;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.err{color:#b42318;font-size:14px;min-height:22px;margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin-top:18px}
+/* кабинет */
+#app{display:none;padding-bottom:48px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:22px}
+.out{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:44px;cursor:pointer}
+.hi{font-size:clamp(30px,8vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:10px 0 18px}
+.card{background:var(--dark);color:#fff;border-radius:22px;padding:22px}
+.card .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.card small{color:#a8a29e;font-size:13px;font-weight:600}
+.card .big{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.dots{display:flex;gap:6px;margin:16px 0}.dots i{flex:1;height:4px;border-radius:2px;background:#3f3f46}.dots i.on{background:#fff}
+.card .next{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #292524;padding-top:14px;font-size:15px}
+.card .next b{font-weight:700}
+.paid{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff;color:var(--dark);white-space:nowrap}
+.paid.no{background:#3f3f46;color:#fff}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:20px -20px 0;padding:10px 20px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px}
+.tab{border:0;background:none;border-radius:11px;min-height:40px;padding:0 2px;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pane{display:none;padding-top:22px}.pane.on{display:block}
+h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+/* домашка */
+.hw{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hw label{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:background .2s}
+.hw label:has(input:checked){background:var(--soft)}
+.hw input{appearance:none;flex:none;width:24px;height:24px;border:1.5px solid #a8a29e;border-radius:50%;margin:1px 0 0;display:grid;place-items:center;cursor:pointer}
+.hw input:checked{background:var(--ink);border-color:var(--ink)}
+.hw input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.hw input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hw .t{font-weight:700}.hw .d{color:var(--mute);font-size:14px;margin-top:2px}
+.hw label:has(input:checked) .t{text-decoration:line-through;color:var(--mute)}
+.meter{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:700;font-size:14px}
+.meter div{flex:1;height:4px;background:var(--line);border-radius:2px}.meter i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .3s}
+/* прогресс */
+.pg{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:10px}
+.pg h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.pg ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pg li{display:flex;gap:10px;font-weight:600}
+.pg li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-top:10px}
+.pg.w li::before{background:#d6d3d1}
+.coach{background:var(--soft);border-radius:16px;padding:18px;margin-top:10px}
+.coach p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.coach span{display:block;margin-top:10px;font-size:14px;color:var(--mute);font-weight:700}
+/* цели */
+.goal{border-radius:20px;padding:22px;background:var(--soft)}
+.goal small{color:var(--mute);font-weight:700;font-size:13px}
+.goal b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800;margin:6px 0 4px}
+.goal span{color:var(--mute);font-size:14px;font-weight:600}
+.steps{list-style:none;margin:18px 0 0;padding:0}
+.steps li{position:relative;padding:0 0 18px 36px;font-weight:600}
+.steps li::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;border:1.5px solid #a8a29e;background:#fff;box-sizing:border-box}
+.steps li::after{content:"";position:absolute;left:9.5px;top:24px;bottom:2px;width:1.5px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps li.ok{color:var(--mute);text-decoration:line-through}
+.steps li.ok::before{background:var(--ink);border-color:var(--ink)}
+.steps li.cur::before{border:6px solid var(--ink)}
+.sm{border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
+.sm h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.sm ul{margin:0;padding-left:18px}.sm li{margin:4px 0;font-weight:600}
+/* уроки */
+.ls{border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.ls summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;min-height:44px}
+.ls summary::-webkit-details-marker{display:none}
+.num{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:800}
+.ls[open] .num{background:var(--ink);color:#fff}
+.ls b{display:block;font-weight:700}.ls small{color:var(--mute);font-size:13px}
+.ls summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.ls[open] summary::after{transform:rotate(-135deg)}
+.ls .in{padding:0 18px 18px 72px}
+.ls .in p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+/* видео */
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vd{text-decoration:none;color:inherit;display:block}
+.th{aspect-ratio:9/12;border-radius:16px;background:linear-gradient(160deg,#292524,#0c0a09);position:relative;overflow:hidden;display:grid;place-items:center}
+.th::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12),transparent 55%)}
+.pl{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;position:relative}
+.pl::after{content:"";border-left:13px solid #111;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.len{position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:999px}
+.vd b{display:block;margin-top:10px;font-weight:700;font-size:15px;line-height:1.3}.vd small{color:var(--mute);font-size:13px}
+.foot{color:var(--mute);font-size:13px;margin-top:36px;text-align:center}
+@media(min-width:620px){.vids{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="login">
+  <form class="box" id="form">
+    <div class="mark">NIK TIK PIK</div>
+    <h1>Личный кабинет</h1>
+    <p>Индивидуальные занятия. Введи свой код, который я тебе прислал.</p>
+    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Твой код" aria-label="Личный код">
+    <button class="btn" id="go" type="submit">Войти</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="hint">Код вида XXXX-XXXX-XXXX, его можно вводить без дефисов</div>
+  </form>
+</section>
+<div id="app" class="wrap">
+  <div class="top"><div class="mark">NIK TIK PIK</div><button class="out" id="out">Выйти</button></div>
+  <div class="hi" id="hi"></div>
+  <div class="card" id="card"></div>
+  <nav><div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="hw" aria-selected="true">Домашка</button>
+    <button class="tab" role="tab" data-t="gl" aria-selected="false">Цели</button>
+    <button class="tab" role="tab" data-t="pg" aria-selected="false">Прогресс</button>
+    <button class="tab" role="tab" data-t="ls" aria-selected="false">Уроки</button>
+    <button class="tab" role="tab" data-t="vd" aria-selected="false">Видео</button>
+  </div></nav>
+  <section class="pane on" id="p-hw"><h2>Домашка на неделю</h2><p class="sub">Отмечай, что сделал</p><div class="meter"><div><i id="bar" style="width:0"></i></div><span id="cnt"></span></div><ul class="hw" id="hw"></ul></section>
+  <section class="pane" id="p-gl"><h2>Цели</h2><p class="sub">Куда мы идём и что осталось</p><div id="gl"></div></section>
+  <section class="pane" id="p-pg"><h2>Прогресс</h2><p class="sub">Обновляю раз в две недели</p><div id="pg"></div></section>
+  <section class="pane" id="p-ls"><h2>Уроки</h2><p class="sub">Что мы прошли на каждом занятии</p><div id="ls"></div></section>
+  <section class="pane" id="p-vd"><h2>Видео</h2><p class="sub">Записи движений с наших занятий</p><div class="vids" id="vd"></div></section>
+  <p class="foot">Вопросы по домашке — пиши мне в Telegram</p>
+</div>
+<script src="crypto.js"></script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+async function unlock(code) {
+  let data;
+  try { data = await (await fetch("data.json?t=" + Date.now(), {cache: "no-store"})).json(); }
+  catch (e) { throw new Error("net"); }
+  const v = data && data.vault;
+  if (!v || !v.items || !v.items.length) return null;
+  const k = await KC.key(code, v.s);
+  for (const box of v.items) { const d = await KC.open(box, k); if (d) return d; }
+  return null;
+}
+
+let S = null, code = "";
+function render() {
+  $("hi").textContent = "Привет, " + S.name;
+  const p = S.pack;
+  $("card").innerHTML = `<div class="row"><small>Абонемент · ${esc(p.month)}</small><span class="paid ${p.paid ? "" : "no"}">${p.paid ? "Оплачено" : "Ждёт оплаты"}</span></div>
+    <div class="big">${p.done} из ${p.total} занятий</div>
+    <div class="dots">${Array.from({length: p.total}, (_, i) => `<i class="${i < p.done ? "on" : ""}"></i>`).join("")}</div>
+    <div class="next"><span>Следующее занятие</span><b>${esc(S.next)}</b></div>`;
+  const KEY = "kab-hw-" + code;
+  let done = {}; try { done = JSON.parse(store.get(KEY) || "{}"); } catch (e) {}
+  $("hw").innerHTML = S.hw.map((h, i) => `<li><label><input type="checkbox" data-i="${i}" ${done[i] ? "checked" : ""}><div><div class="t">${esc(h.t)}</div><div class="d">${esc(h.d)}</div></div></label></li>`).join("");
+  const upd = () => { const n = S.hw.filter((_, i) => done[i]).length; $("cnt").textContent = n + " из " + S.hw.length; $("bar").style.width = (n / S.hw.length * 100) + "%"; };
+  $("hw").onchange = e => { done[e.target.dataset.i] = e.target.checked; store.set(KEY, JSON.stringify(done)); upd(); };
+  upd();
+  const g = S.goals;
+  if (g) { const cur = g.steps.findIndex(s => !s.done); const n = g.steps.filter(s => s.done).length;
+    $("gl").innerHTML = `<div class="goal"><small>Главная цель</small><b>${esc(g.main)}</b><span>${[g.by, g.steps.length ? `пройдено ${n} из ${g.steps.length} шагов` : ""].filter(Boolean).map(esc).join(" · ")}</span></div>
+    <ul class="steps">${g.steps.map((s, i) => `<li class="${s.done ? "ok" : i === cur ? "cur" : ""}">${esc(s.t)}</li>`).join("")}</ul>
+    ${g.small && g.small.length ? `<div class="sm"><h3>Цели на месяц</h3><ul>${g.small.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}`; }
+  else $("gl").innerHTML = `<p class="sub">Цели появятся после первого занятия.</p>`;
+  const pr = S.progress;
+  $("pg").innerHTML = `<div class="pg"><h3>Уже получается</h3><ul>${pr.good.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="pg w"><h3>Работаем над</h3><ul>${pr.work.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="coach"><p>${esc(pr.note)}</p><span>Никита, тренер</span></div>`;
+  $("ls").innerHTML = S.lessons.map((l, i) => `<details class="ls" ${i === 0 ? "open" : ""}><summary><div class="num">${l.n}</div><div><b>${esc(l.title)}</b><small>${esc(l.date)}</small></div></summary><div class="in"><p>${esc(l.text)}</p><div class="chips">${l.moves.map(m => `<span>${esc(m)}</span>`).join("")}</div></div></details>`).join("");
+  $("vd").innerHTML = S.videos.map(v => { const ok = /^https:\/\//.test(v.url); return `<a class="vd" ${ok ? `href="${esc(v.url)}" target="_blank" rel="noopener"` : `href="#" onclick="return false"`}><div class="th"><div class="pl"></div>${v.len ? `<span class="len">${esc(v.len)}</span>` : ""}</div><b>${esc(v.title)}</b><small>${esc(v.lesson)}</small></a>`; }).join("");
+  $("login").style.display = "none"; $("app").style.display = "block"; scrollTo(0, 0);
+}
+
+async function tryCode(c, quiet) {
+  code = KC.norm(c);
+  if (!code) return;
+  $("go").disabled = true; $("go").textContent = "Проверяю…"; $("err").textContent = "";
+  let d = null, net = false;
+  try { d = await unlock(code); } catch (e) { net = true; }
+  $("go").disabled = false; $("go").textContent = "Войти";
+  if (d) { S = d; store.set("kab-code", code); render(); }
+  else if (!quiet) $("err").textContent = net ? "Нет связи. Проверь интернет и попробуй ещё раз." : "Код не подошёл. Проверь и попробуй ещё раз.";
+}
+$("form").addEventListener("submit", e => { e.preventDefault(); tryCode($("code").value); });
+$("out").addEventListener("click", () => { store.del("kab-code"); S = null; $("app").style.display = "none"; $("login").style.display = "grid"; $("code").value = ""; });
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.t));
+});
+const saved = store.get("kab-code"); if (saved) tryCode(saved, true);
+}
+</script>
+</body>
+</html>

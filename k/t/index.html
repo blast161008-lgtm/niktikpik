@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Панель тренера</title>
+<meta name="claude:search" content="Панель тренера для личных кабинетов учеников: вход по паролю, список учеников с личными кодами, редактирование абонемента, домашки, целей, прогресса, уроков и видео, кнопка сохранить. Белый минималистичный интерфейс, похож на простую админку или CRM.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f5f5f4;--line:#e7e5e4;--ink:#111;--mute:#78716c;--bad:#b42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 120px}
+.mark{font-weight:800;font-size:13px;color:var(--mute)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:10px 0 6px}
+h2{font-size:18px;font-weight:800;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=password],input[type=number],input:not([type]),textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.btn{min-height:48px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;padding:0 20px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.small{min-height:40px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,.x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.msg{font-size:14px;min-height:22px;margin-top:8px}.msg.bad{color:var(--bad)}
+.screen{display:none;padding-top:26px}.screen.on{display:block}
+.st{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;background:#fff;text-align:left}
+.st b{display:block;font-weight:800}.st small{color:var(--mute);font-size:13px;font-family:ui-monospace,monospace}
+.st em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+.sec{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{position:relative;background:var(--soft);border-radius:14px;padding:12px 12px 2px;margin-bottom:10px}
+.row .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+.row label.f{margin-bottom:10px}
+.row.step{display:flex;gap:10px;align-items:center;padding:8px 48px 8px 12px}
+.row.step input[type=text]{flex:1}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#111}
+.codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.codebox code{font:700 17px ui-monospace,monospace;letter-spacing:.06em;flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar .msg{flex:1;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.link{border:0;background:none;color:var(--mute);font-weight:700;font-size:14px;min-height:44px;cursor:pointer;padding:0}
+details.help{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+details.help summary{font-weight:700;cursor:pointer;min-height:28px}
+details.help ol{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="s-login">
+  <div class="mark">NIK TIK PIK · ПАНЕЛЬ ТРЕНЕРА</div>
+  <h1>Вход</h1>
+  <p class="sub" id="loginSub">Пароль тренера открывает данные всех учеников.</p>
+  <form id="loginForm">
+    <div id="tokWrap">
+      <details class="help"><summary>Где взять ключ GitHub (один раз)</summary><ol>
+        <li>Открой github.com/settings/personal-access-tokens/new под своим аккаунтом.</li>
+        <li>Название любое, срок — 1 год.</li>
+        <li>Repository access: Only select repositories → niktikpik.</li>
+        <li>Permissions → Repository → Contents: Read and write.</li>
+        <li>Generate token, скопируй и вставь сюда. Он сохранится только на этом телефоне.</li>
+      </ol></details>
+      <label class="f"><span>Ключ GitHub</span><input id="tok" type="password" autocomplete="off"></label>
+    </div>
+    <label class="f"><span id="pwLabel">Пароль тренера</span><input id="pw" type="password" autocomplete="current-password"></label>
+    <button class="btn" id="loginBtn" type="submit" style="width:100%">Войти</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+</section>
+
+<section class="screen" id="s-list">
+  <div class="top"><div class="mark">ПАНЕЛЬ ТРЕНЕРА</div><button class="link" id="logout">Выйти</button></div>
+  <h1>Ученики</h1>
+  <p class="sub">Нажми на ученика, чтобы обновить его кабинет.</p>
+  <div id="list"></div>
+  <button class="btn ghost" id="add" style="width:100%">+ Добавить ученика</button>
+</section>
+
+<section class="screen" id="s-edit">
+  <div class="top"><button class="link" id="back">← Все ученики</button><button class="link" id="del" style="color:var(--bad)">Удалить</button></div>
+  <h1 id="edName"></h1>
+  <div class="codebox"><span class="mark">Код</span><code id="edCode"></code><button class="btn small ghost" id="copyCode" type="button">Скопировать</button></div>
+  <div id="form"></div>
+</section>
+
+</div>
+<div class="bar" id="bar" hidden><div class="in"><div class="msg" id="saveMsg"></div><button class="btn" id="save">Сохранить</button></div></div>
+
+<script src="../crypto.js"></script>
+<script>
+{
+const REPO = "blast161008-lgtm/niktikpik", PATH = "k/data.json", BR = "main";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const today = () => { const d = new Date(); return d.getDate() + " " + MONTHS[d.getMonth()]; };
+
+let token = store.get("kt-token") || "", pw = "", sha = null, file = null, DB = {students: []}, cur = null, dirty = false;
+if (token) $("tokWrap").hidden = true;
+
+const b64u = s => btoa(unescape(encodeURIComponent(s)));
+const ub64 = s => decodeURIComponent(escape(atob(s.replace(/\s/g, ""))));
+async function gh(method, body) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}` + (method === "GET" ? `?ref=${BR}&t=${Date.now()}` : ""), {
+    method, headers: {Authorization: "Bearer " + token, Accept: "application/vnd.github+json"}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { const e = new Error("gh " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+async function load() {
+  const j = await gh("GET"); sha = j.sha; file = JSON.parse(ub64(j.content));
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!token) token = $("tok").value.trim();
+  pw = $("pw").value;
+  const m = $("loginMsg"); m.className = "msg"; m.textContent = "Загружаю…"; $("loginBtn").disabled = true;
+  try {
+    await load();
+    if (!file.coach) {
+      if (pw.length < 8) throw new Error("short");
+      DB = {students: []};
+    } else {
+      const k = await KC.key(pw, file.coach.s);
+      const d = await KC.open(file.coach, k);
+      if (!d) throw new Error("pw");
+      DB = d;
+    }
+    store.set("kt-token", token);
+    m.textContent = ""; showList();
+  } catch (err) {
+    m.className = "msg bad";
+    m.textContent = err.status === 401 || err.status === 403 ? "Ключ GitHub не подошёл. Проверь его." : err.status === 404 ? "Не нашёл файл данных. Ключ точно для niktikpik?" : err.message === "pw" ? "Неверный пароль тренера." : err.message === "short" ? "Придумай пароль тренера от 8 символов." : "Нет связи. Попробуй ещё раз.";
+    if (err.status === 401 || err.status === 403) { token = ""; store.del("kt-token"); $("tokWrap").hidden = false; }
+  }
+  $("loginBtn").disabled = false;
+});
+
+function screen(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); $("bar").hidden = id === "s-login"; scrollTo(0, 0); }
+function showList() {
+  cur = null;
+  $("list").innerHTML = DB.students.length ? DB.students.map((s, i) => `<button class="st" data-i="${i}"><div><b>${esc(s.data.name || "Без имени")}</b><small>${esc(s.code)}</small></div><em>${s.data.pack ? esc(s.data.pack.done + " из " + s.data.pack.total) : ""}</em></button>`).join("") : `<p class="sub">Пока нет учеников. Добавь первого.</p>`;
+  screen("s-list");
+}
+$("list").addEventListener("click", e => { const b = e.target.closest(".st"); if (b) edit(+b.dataset.i); });
+$("add").addEventListener("click", () => {
+  DB.students.push({code: KC.newCode(), data: {name: "Новый ученик", pack: {total: 4, done: 0, month: "", paid: false}, next: "", hw: [], goals: {main: "", by: "", steps: [], small: []}, progress: {good: [], work: [], note: ""}, lessons: [], videos: []}});
+  dirty = true; edit(DB.students.length - 1);
+});
+$("back").addEventListener("click", showList);
+$("logout").addEventListener("click", () => { pw = ""; DB = {students: []}; $("pw").value = ""; screen("s-login"); });
+$("del").addEventListener("click", () => {
+  const s = DB.students[cur]; if (!s) return;
+  if ($("del").dataset.sure !== "1") { $("del").dataset.sure = "1"; $("del").textContent = "Точно удалить?"; return; }
+  DB.students.splice(cur, 1); dirty = true; showList(); setMsg("Ученик удалён. Нажми «Сохранить».");
+});
+$("copyCode").addEventListener("click", async () => { try { await navigator.clipboard.writeText(DB.students[cur].code); $("copyCode").textContent = "Скопировано"; } catch (e) { $("copyCode").textContent = "Выдели вручную"; } });
+
+/* --- форма ученика --- */
+const F = (path, label, type) => ({path, label, type});
+function get(o, p) { return p.split(".").reduce((a, k) => a == null ? a : a[k], o); }
+function set(o, p, v) { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach(k => { if (a[k] == null) a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
+function input(path, label, type, val) {
+  if (type === "check") return `<label class="chk"><input type="checkbox" data-p="${path}" ${val ? "checked" : ""}>${esc(label)}</label>`;
+  if (type === "area") return `<label class="f"><span>${esc(label)}</span><textarea data-p="${path}">${esc(val)}</textarea></label>`;
+  if (type === "lines") return `<label class="f"><span>${esc(label)}</span><textarea data-p="${path}" data-lines="1">${esc((val || []).join("\n"))}</textarea></label>`;
+  return `<label class="f"><span>${esc(label)}</span><input ${type === "number" ? 'type="number" inputmode="numeric" min="0"' : 'type="text"'} data-p="${path}" value="${esc(val)}"></label>`;
+}
+const LISTS = {
+  hw: {title: "Домашка на неделю", add: "+ Задание", blank: () => ({t: "", d: ""}), cols: [["t", "Задание"], ["d", "Подробности", "area"]]},
+  lessons: {title: "Уроки", add: "+ Новый урок", top: true, blank: d => ({n: (d.lessons || []).reduce((m, l) => Math.max(m, +l.n || 0), 0) + 1, date: today(), title: "", text: "", moves: []}), cols: [["n", "Номер", "number"], ["date", "Дата"], ["title", "Тема"], ["text", "Что прошли", "area"], ["moves", "Движения (через запятую)", "csv"]]},
+  videos: {title: "Видео", add: "+ Видео", blank: () => ({title: "", len: "", lesson: "", url: ""}), cols: [["title", "Название"], ["url", "Ссылка (YouTube, Диск, Telegram)"], ["lesson", "К какому уроку"], ["len", "Длительность, например 1:20"]]}
+};
+function listBlock(key, d) {
+  const L = LISTS[key], arr = d[key] || [];
+  return `<div class="sec"><h2>${L.title}</h2>${arr.map((it, i) => `<div class="row"><button class="x" type="button" data-rm="${key}" data-i="${i}" aria-label="Удалить">×</button>${L.cols.map(([k, l, t]) => t === "csv" ? `<label class="f"><span>${esc(l)}</span><input type="text" data-l="${key}" data-i="${i}" data-k="${k}" data-csv="1" value="${esc((it[k] || []).join(", "))}"></label>` : t === "area" ? `<label class="f"><span>${esc(l)}</span><textarea data-l="${key}" data-i="${i}" data-k="${k}">${esc(it[k])}</textarea></label>` : `<label class="f"><span>${esc(l)}</span><input ${t === "number" ? 'type="number" inputmode="numeric"' : 'type="text"'} data-l="${key}" data-i="${i}" data-k="${k}" value="${esc(it[k])}"></label>`).join("")}</div>`).join("")}<button class="btn ghost small" type="button" data-add="${key}">${L.add}</button></div>`;
+}
+function edit(i) {
+  cur = i; const s = DB.students[i], d = s.data; $("del").dataset.sure = ""; $("del").textContent = "Удалить";
+  d.goals = d.goals || {main: "", by: "", steps: [], small: []}; d.progress = d.progress || {good: [], work: [], note: ""}; d.pack = d.pack || {total: 4, done: 0, month: "", paid: false};
+  $("edName").textContent = d.name || "Без имени"; $("edCode").textContent = s.code;
+  $("form").innerHTML =
+    `<div class="sec"><h2>Основное</h2>${input("name", "Имя", "", d.name)}${input("next", "Следующее занятие", "", d.next)}</div>` +
+    `<div class="sec"><h2>Абонемент</h2>${input("pack.month", "Месяц", "", d.pack.month)}<div class="two">${input("pack.done", "Прошло занятий", "number", d.pack.done)}${input("pack.total", "Всего в абонементе", "number", d.pack.total)}</div>${input("pack.paid", "Оплачено", "check", d.pack.paid)}</div>` +
+    listBlock("hw", d) +
+    `<div class="sec"><h2>Цели</h2>${input("goals.main", "Главная цель", "", d.goals.main)}${input("goals.by", "Срок, например «к концу марта»", "", d.goals.by)}<span class="mark">Шаги к цели</span><div style="margin-top:8px">${(d.goals.steps || []).map((st, j) => `<div class="row step"><input type="checkbox" class="sd" data-j="${j}" ${st.done ? "checked" : ""} aria-label="Шаг пройден" style="width:22px;height:22px;accent-color:#111"><input type="text" class="stt" data-j="${j}" value="${esc(st.t)}"><button class="x" type="button" data-rmstep="${j}" aria-label="Удалить">×</button></div>`).join("")}</div><button class="btn ghost small" type="button" id="addStep">+ Шаг</button><div style="height:14px"></div>${input("goals.small", "Цели на месяц (каждая с новой строки)", "lines", d.goals.small)}</div>` +
+    `<div class="sec"><h2>Прогресс</h2>${input("progress.good", "Уже получается (каждое с новой строки)", "lines", d.progress.good)}${input("progress.work", "Работаем над (каждое с новой строки)", "lines", d.progress.work)}${input("progress.note", "Твой комментарий", "area", d.progress.note)}</div>` +
+    listBlock("lessons", d) + listBlock("videos", d);
+  screen("s-edit");
+}
+$("form").addEventListener("input", e => {
+  const t = e.target, d = DB.students[cur].data; dirty = true; setMsg("");
+  if (t.dataset.p) { let v = t.type === "checkbox" ? t.checked : t.type === "number" ? (+t.value || 0) : t.value; if (t.dataset.lines) v = t.value.split("\n").map(x => x.trim()).filter(Boolean); set(d, t.dataset.p, v); if (t.dataset.p === "name") $("edName").textContent = v || "Без имени"; }
+  else if (t.dataset.l) { const it = d[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.dataset.csv ? t.value.split(",").map(x => x.trim()).filter(Boolean) : t.type === "number" ? (+t.value || 0) : t.value; }
+  else if (t.classList.contains("sd")) d.goals.steps[+t.dataset.j].done = t.checked;
+  else if (t.classList.contains("stt")) d.goals.steps[+t.dataset.j].t = t.value;
+});
+$("form").addEventListener("click", e => {
+  const t = e.target, d = DB.students[cur] && DB.students[cur].data; if (!d) return;
+  if (t.dataset.add) { const L = LISTS[t.dataset.add]; d[t.dataset.add] = d[t.dataset.add] || []; d[t.dataset.add][L.top ? "unshift" : "push"](L.blank(d)); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
+  else if (t.dataset.rm) { d[t.dataset.rm].splice(+t.dataset.i, 1); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
+  else if (t.id === "addStep") { d.goals.steps.push({t: "", done: false}); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
+  else if (t.dataset.rmstep) { d.goals.steps.splice(+t.dataset.rmstep, 1); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
+});
+function setMsg(t, bad) { const m = $("saveMsg"); m.textContent = t; m.className = "msg" + (bad ? " bad" : ""); }
+
+$("save").addEventListener("click", async () => {
+  $("save").disabled = true; setMsg("Сохраняю…");
+  try {
+    const vs = KC.salt(), cs = (file && file.coach && file.coach.s) || KC.salt();
+    const items = [];
+    for (const s of DB.students) { const k = await KC.key(KC.norm(s.code), vs); items.push(await KC.seal(s.data, k)); }
+    for (let j = items.length - 1; j > 0; j--) { const r = crypto.getRandomValues(new Uint32Array(1))[0] % (j + 1); [items[j], items[r]] = [items[r], items[j]]; }
+    const coach = Object.assign({s: cs}, await KC.seal(DB, await KC.key(pw, cs)));
+    const next = {coach, vault: {s: vs, items}};
+    const put = async () => gh("PUT", {message: "Кабинеты: обновление", content: b64u(JSON.stringify(next)), sha, branch: BR});
+    let r;
+    try { r = await put(); } catch (err) { if (err.status === 409 || err.status === 422) { await load(); r = await put(); } else throw err; }
+    sha = r.content.sha; file = next; dirty = false;
+    setMsg("Сохранено. У учеников обновится через 1–2 минуты.");
+  } catch (err) {
+    setMsg(err.status === 401 || err.status === 403 ? "Ключ GitHub не подошёл или истёк." : "Не сохранилось. Проверь интернет и нажми ещё раз.", true);
+  }
+  $("save").disabled = false;
+});
+addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+}
+</script>
+</body>
+</html>
