@@ -198,7 +198,7 @@ async function tryCode(c, quiet) {
   try { d = await unlock(code); } catch (e) { net = true; }
   $("go").disabled = false; $("go").textContent = "Войти";
   if (d) { S = d; store.set("kab-code", code); render(); }
-  else if (!quiet) $("err").textContent = net ? "Нет связи. Проверь интернет и попробуй ещё раз." : "Код не подошёл. Проверь и попробуй ещё раз.";
+  else if (!quiet) $("err").textContent = net ? "Не получилось загрузить кабинет. Подожди минуту и попробуй ещё раз." : "Код не подошёл. Проверь и попробуй ещё раз.";
 }
 $("form").addEventListener("submit", e => { e.preventDefault(); tryCode($("code").value); });
 $("out").addEventListener("click", () => { store.del("kab-code"); S = null; $("app").style.display = "none"; $("login").style.display = "grid"; $("code").value = ""; });
