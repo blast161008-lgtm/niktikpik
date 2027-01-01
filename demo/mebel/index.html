@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пример: кухня на заказ</title>
+<meta name="robots" content="noindex"><meta name="description" content="Пример для мебельных мастерских: примерная цена кухни по размерам и статус заказа с датами.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ef,#0f1814);--card:light-dark(#fff,#18241f);--ink:light-dark(#14231c,#edf4ef);--mut:light-dark(#52635a,#a3b5ab);--line:light-dark(#cdd7d1,#31423a);--green:#1d4434;--y:#ffc61a;--front:light-dark(#dfe8e2,#2a3d34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geologica,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1040px;margin:auto;padding:0 16px}header{background:var(--green);color:#fff;padding:28px 0 0}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0;text-wrap:balance}header p{margin:10px 0 20px;max-width:56ch;color:#d5e5dc}
+h2{font-size:23px;margin:0 0 12px;line-height:1.2}p{margin:8px 0}
+nav{display:flex;gap:4px}nav button{flex:0 1 auto;border:0;border-radius:8px 8px 0 0;background:transparent;color:#fff;padding:0 16px}nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button{font:500 16px Geologica,sans-serif;min-height:46px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}button.go{background:var(--y);border-color:var(--y);color:#231b00;width:100%;margin-top:16px}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:26px 0 44px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:22px}.draw{display:contents}.view{order:-1;position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0;margin-top:-10px;border-bottom:1px solid var(--line)}.view svg{max-height:170px}.view .price{margin:6px 0 0}.rest{order:1}}
+[hidden]{display:none!important}fieldset{border:0;padding:0;margin:0 0 18px}legend,label b{font-weight:500;padding:0;margin-bottom:8px}.opts{display:flex;flex-wrap:wrap;gap:8px}
+label.r{display:block;margin-bottom:18px}label.r span{display:flex;justify-content:space-between}input[type=range]{width:100%;height:36px;accent-color:light-dark(#1d4434,#ffc61a);margin:0}output{font-weight:700}
+svg{display:block;width:100%;height:auto}.price{font-size:clamp(28px,7vw,38px);font-weight:700;line-height:1.1;margin:14px 0 4px}.mut{color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:8px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;font-weight:500;white-space:nowrap;padding-left:12px}
+.box{background:var(--card);border-radius:12px;padding:18px}.box+.box{margin-top:16px}
+ol{list-style:none;margin:14px 0 0;padding:0}li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:8px 0;color:var(--mut)}li i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);margin-top:4px}li.ok{color:var(--ink)}li.ok i{background:light-dark(#1d4434,#7fc3a2);border-color:transparent}li.now{color:var(--ink);font-weight:700}li.now i{background:var(--y);border-color:var(--y)}
+.chat{display:grid;gap:8px;margin-top:12px}.m{background:var(--front);border-radius:12px 12px 12px 3px;padding:10px 14px;max-width:44ch}.acts{display:grid;gap:8px;margin-top:12px}
+</style></head><body>
+<header><div class="in"><h1>Кухня на заказ: цена сразу, статус без звонков</h1><p>Это пример. Цены и заказ придуманы, вместо них ставим ваш прайс и ваши этапы.</p>
+<nav role="tablist"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Расчёт</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Где мой заказ</button></nav></div></header>
+<main class="in"><section class="grid" id="p1" role="tabpanel" aria-labelledby="t1"><div id="form">
+<fieldset><legend>Форма кухни</legend><div class="opts" data-k="shape"></div></fieldset>
+<label class="r"><span><b>Длина стены</b><output id="oa"></output></span><input type="range" id="a" min="160" max="480" step="10" value="300"></label>
+<label class="r" id="lb"><span><b>Вторая стена</b><output id="ob"></output></span><input type="range" id="b" min="120" max="360" step="10" value="180"></label>
+<fieldset><legend>Фасады</legend><div class="opts" data-k="front"></div></fieldset><fieldset><legend>Столешница</legend><div class="opts" data-k="top"></div></fieldset><fieldset><legend>Верхние шкафы</legend><div class="opts" data-k="up"></div></fieldset></div>
+<div class="draw"><div class="view"><div id="svg"></div><div class="price" id="price" aria-live="polite"></div></div><div class="rest"><p class="mut">Примерная цена без техники и доставки. Точную называет менеджер после замера.</p><table><tbody id="rows"></tbody></table><button class="go" id="send">Отправить менеджеру</button><div id="lead" class="box" style="margin-top:16px" hidden></div></div></div></section>
+<section class="grid" id="p2" role="tabpanel" aria-labelledby="t2" hidden><div><div class="box"><h2>Видит клиент</h2><p id="eta"></p><ol id="st"></ol></div></div>
+<div><div class="box"><h2>Нажимает менеджер</h2><p class="mut">Попробуйте: сообщение клиенту уходит само.</p><div class="acts"><button id="next" class="go" style="margin:0">Этап готов</button><button id="late">Сдвинуть установку на 3 дня</button><button id="miss">Не хватает детали</button><button id="reset">Начать сначала</button></div></div>
+<div class="box"><h2>Сообщения клиенту</h2><div class="chat" id="chat" aria-live="polite"></div></div></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('ru-RU')+' ₽',m=n=>(n/100).toLocaleString('ru-RU',{minimumFractionDigits:1})+' м';
+const O={shape:{line:'Прямая',corner:'Угловая'},front:{ldsp:'ЛДСП',mdf:'МДФ в плёнке',enamel:'Эмаль'},top:{ldsp:'Пластик',stone:'Камень'},up:{std:'Обычные',high:'До потолка',none:'Без верхних'}};
+const P={base:19000,upper:{std:12000,high:19000,none:0},k:{ldsp:1,mdf:1.25,enamel:1.6},top:{ldsp:6000,stone:24000},corner:14000,work:.12};
+const s={shape:'line',front:'mdf',top:'ldsp',up:'std'};
+document.querySelectorAll('[data-k]').forEach(d=>{const k=d.dataset.k;d.innerHTML=Object.entries(O[k]).map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');d.onclick=e=>{const v=e.target.dataset.v;if(v){s[k]=v;calc()}}});
+function run(x,w,o){const n=Math.max(2,Math.round(w/60)),c=w/n;let r='';for(let i=0;i<n;i++){const X=x+i*c;r+=`<rect x="${X+1}" y="156" width="${c-2}" height="72" fill="var(--front)" stroke="var(--ink)" stroke-width="1.5"/><path d="M${X+c*.3} 166h${c*.4}" stroke="var(--ink)" stroke-width="2.5"/>`;if(s.up!='none'){const h=s.up=='high'?88:62;r+=`<rect x="${X+1}" y="${98-h}" width="${c-2}" height="${h}" fill="var(--front)" stroke="var(--ink)" stroke-width="1.5"/>`}}
+return r+`<rect x="${x-2}" y="147" width="${w+4}" height="8" fill="${s.top=='stone'?'var(--mut)':'var(--y)'}"/><path d="M${x} 250h${w}M${x} 244v12M${x+w} 244v12" stroke="var(--ink)" stroke-width="1.5"/><text x="${x+w/2}" y="274" text-anchor="middle" font-size="17" font-weight="500" fill="var(--ink)">${m(o)}</text>`}
+let total=0;
+function calc(){const A=+$('a').value,B=s.shape=='corner'?+$('b').value:0;$('lb').hidden=!B;$('oa').textContent=m(A);$('ob').textContent=m(+$('b').value);
+document.querySelectorAll('[data-k] button').forEach(b=>b.setAttribute('aria-pressed',s[b.parentNode.dataset.k]==b.dataset.v));
+const L=(A+B)/100,k=P.k[s.front],R=[['Нижние шкафы',L*P.base*k]];if(s.up!='none')R.push(['Верхние шкафы',L*P.upper[s.up]*k]);R.push(['Столешница',L*P.top[s.top]]);if(B)R.push(['Угловой модуль',P.corner*k]);const sum=R.reduce((x,r)=>x+r[1],0);R.push(['Сборка',sum*P.work]);total=sum*(1+P.work);
+const q=1e3,lo=Math.round(total*.92/q)*q,hi=Math.round(total*1.08/q)*q;$('price').textContent=lo.toLocaleString('ru-RU')+'–'+f(hi);$('rows').innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${f(Math.round(r[1]/100)*100)}</td></tr>`).join('');
+const g=B?16:0,z=Math.min(1,(400-g)/(A+B)),W=(A+B)*z+g,x0=(420-W)/2;$('svg').innerHTML=`<svg viewBox="0 0 420 282" role="img" aria-label="Схема кухни, ${m(A)}${B?' и '+m(B):''}">${run(x0,A*z,A)}${B?run(x0+A*z+g,B*z,B):''}</svg>`;$('lead').hidden=true}
+$('a').oninput=$('b').oninput=calc;
+$('send').onclick=()=>{const l=$('lead');l.innerHTML=`<h2>Менеджер получает готовую заявку</h2><p>${O.shape[s.shape]} кухня, ${m(+$('a').value)}${s.shape=='corner'?' и '+m(+$('b').value):''}. Фасады: ${O.front[s.front]}. Столешница: ${O.top[s.top].toLowerCase()}. Верхние шкафы: ${O.up[s.up].toLowerCase()}.</p><p>Клиент видел цену: ${$('price').textContent}.</p><p class="mut">Если менеджер не ответит за 15 минут, ему придёт напоминание. Это пример, заявка никуда не отправлена.</p>`;l.hidden=false;l.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const S=[['Замер',0],['Проект согласован',4],['Детали в цехе',12],['Кухня собрана на проверку',30],['Доставка',34],['Установка',35]];
+const T=['','Размеры сняли. Готовим проект, пришлём его на согласование.','Проект согласован, кухня ушла в цех.','Детали готовы. Собираем кухню на проверку.','Кухню собрали и проверили. Готовим доставку.','Кухню привезли. Дальше установка.','Кухня установлена. Если что-то нужно поправить, напишите сюда.'];
+let n,shift,log,miss;const now=new Date(),dt=d=>{const x=new Date(now);x.setDate(x.getDate()+d);return x.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}).replace(' ','\u00a0')};
+function ord(){const done=n>=S.length;$('eta').innerHTML=done?'<b>Кухня установлена</b>':`Установка <b>${dt(35+shift)}</b>`;$('st').innerHTML=S.map(([t,d],i)=>`<li class="${i<n?'ok':i==n?'now':''}"${i==n?' aria-current="step"':''}><i></i><span>${t}</span><span>${dt(d+(i>3?shift:0))}</span></li>`).join('');$('chat').innerHTML=log.map(t=>`<div class="m">${t}</div>`).join('');$('next').disabled=$('late').disabled=done;$('miss').disabled=miss;$('next').textContent=done?'Всё готово':`Готово: ${S[n][0].toLowerCase()}`}
+const say=t=>{log.unshift(t);ord()},reset=()=>{n=2;shift=0;miss=false;log=[T[2]];ord()};
+$('next').onclick=()=>{n++;say(T[n])};$('late').onclick=()=>{shift+=3;say(`Установка сдвигается. Новая дата: ${dt(35+shift)}. Простите за ожидание.`)};$('miss').onclick=()=>{miss=true;say(`Не хватает одной детали. Привезём до ${dt(38+shift)}, за это отвечает Анна.`)};$('reset').onclick=reset;
+const tab=k=>{for(const i of[1,2]){$('t'+i).setAttribute('aria-selected',i==k);$('p'+i).hidden=i!=k}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);if(location.hash=='#zakaz')tab(2);
+calc();reset()}</script></body></html>
