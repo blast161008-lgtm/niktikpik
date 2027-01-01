@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Помощник по подбору снаряжения: пример</title>
+<style>
+:root{--ink:#1d2a22;--mut:#647067;--line:#dfe4dc;--bg:#f3f5ef;--acc:#1f6b43;--sun:#e9a23b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 20px;max-width:56ch}
+.chat{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#log{padding:18px;display:flex;flex-direction:column;gap:10px;min-height:280px}
+.m{max-width:86%;padding:10px 14px;border-radius:14px;background:var(--bg)}.m.u{align-self:flex-end;background:var(--acc);color:#fff}
+.q{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;min-height:44px}
+button:hover{border-color:var(--acc)}button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}input{flex:1;min-width:0;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+.ks{display:grid;gap:12px}@media(min-width:640px){.ks.two{grid-template-columns:1fr 1fr}}
+.k{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}.k h2{font-size:17px;margin:0}.k .t{font-size:26px;font-weight:700;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.k small{color:var(--mut)}.k ul{list-style:none;margin:12px 0;padding:0;flex:1}.k li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.k li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.k a{color:var(--acc)}.d{font-size:14.5px;color:var(--mut)}label{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px}label input{flex:none;width:20px;height:20px;margin-top:1px}
+details{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}summary{cursor:pointer;font-weight:600}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}td,th{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line)}.sc{overflow-x:auto}.z{color:#a33}
+</style></head><body><div class="w"><h1>Соберу комплект для поездки на природу</h1><p class="sub">Рабочий пример помощника для интернет-магазина. Каталог и цены выдуманы, в реальном магазине они берутся с сайта.</p>
+<div class="chat"><div id="log" aria-live="polite"></div><form id="f"><input id="i" autocomplete="off" aria-label="Сообщение" placeholder="Например: двое, 2 ночи, летом, 30 000"><button class="p">Отправить</button></form></div>
+<details><summary>Каталог, по которому идёт подбор</summary><p class="d">Товары с нулевым остатком помощник не предлагает.</p><div class="sc"><table><thead><tr><th>Товар</th><th>Цена</th><th>Остаток</th></tr></thead><tbody id="cat"></tbody></table></div></details></div>
+<script>// Каталог: id, категория, название, цена, остаток, качество 1-5, свойства
+const C=[
+["p1","tent","Палатка Лайт 2",4990,6,2,{cap:2,t:8,kg:2.6}],["p2","tent","Палатка Поход 2",9900,4,4,{cap:2,t:-5,kg:2.2}],["p3","tent","Палатка Снег 2",18900,2,5,{cap:2,t:-20,kg:3.1}],
+["p4","tent","Палатка Лайт 3",6490,5,2,{cap:3,t:8,kg:3.4}],["p5","tent","Палатка Поход 3",12900,0,4,{cap:3,t:-5,kg:2.9}],["p6","tent","Палатка Семья 4",11900,5,3,{cap:4,t:5,kg:6.8}],
+["p7","tent","Палатка Поход 4",19900,3,5,{cap:4,t:-5,kg:4.1}],["p8","tent","Палатка Дом 6",24900,2,4,{cap:6,t:3,kg:14}],["p9","tent","Палатка Снег 4",32900,1,5,{cap:4,t:-20,kg:5.2}],
+["s1","bag","Спальник Лето",1990,20,2,{t:12,kg:0.9}],["s2","bag","Спальник Комфорт",3490,14,3,{t:5,kg:1.3}],["s3","bag","Спальник Осень",5490,9,4,{t:-3,kg:1.5}],["s4","bag","Спальник Зима",9900,5,5,{t:-15,kg:2.0}],["s5","bag","Спальник Пух",16900,0,5,{t:-20,kg:1.2}],
+["m1","mat","Коврик пенный",690,40,2,{t:5,kg:0.3}],["m2","mat","Коврик складной",1690,18,3,{t:-5,kg:0.4}],["m3","mat","Коврик надувной",3290,10,4,{t:0,kg:0.5}],["m4","mat","Коврик зимний",5900,6,5,{t:-20,kg:0.7}],
+["g1","stove","Горелка Мини",1290,12,3,{gas:"резьбовой",t:0,kg:0.1}],["g2","stove","Плитка Кемпинг",1990,8,3,{gas:"цанговый",t:5,kg:1.6}],["g3","stove","Горелка со шлангом",4490,5,5,{gas:"резьбовой",t:-20,kg:0.2}],
+["b1","gas","Газ резьбовой 230 г",450,30,3,{gas:"резьбовой",t:0,kg:0.4}],["b2","gas","Газ цанговый 220 г",150,50,3,{gas:"цанговый",t:5,kg:0.3}],["b3","gas","Газ зимний резьбовой 230 г",690,15,5,{gas:"резьбовой",t:-20,kg:0.4}],
+["k1","pot","Котелок на 2",1490,9,3,{cap:2,kg:0.4}],["k2","pot","Набор посуды на 4",2990,7,4,{cap:4,kg:0.9}],["k3","pot","Набор посуды на 6",4290,4,4,{cap:6,kg:1.6}],["k4","pot","Набор титан на 2",6900,2,5,{cap:2,kg:0.2}]
+].map(([id,cat,name,price,stock,q,p])=>({id,cat,name,price,stock,q,...p,url:"#"+id}));
+const LABEL={tent:"палатка",bag:"спальники",mat:"коврики",stove:"горелка",gas:"газ",pot:"посуда"};
+const fmt=n=>n.toLocaleString("ru-RU").replace(/\s/g," ")+" ₽";
+// Перебирает все совместимые наборы и возвращает до двух вариантов
+function pick(c,cat=C){
+  const need={tent:1,bag:c.people,mat:c.people,stove:1,gas:Math.max(1,Math.ceil(c.people*c.nights/6)),pot:1};
+  const ok=k=>cat.filter(x=>x.cat===k&&x.stock>=need[k]&&(x.t===undefined||x.t<=c.temp)&&(x.cap===undefined||x.cap>=c.people));
+  const L=Object.fromEntries(Object.keys(need).map(k=>[k,ok(k)])),empty=Object.keys(need).filter(k=>!L[k].length);
+  if(empty.length)return{kits:[],empty};
+  const all=[];
+  for(const tent of L.tent)for(const bag of L.bag)for(const mat of L.mat)for(const stove of L.stove)for(const gas of L.gas){
+    if(gas.gas!==stove.gas)continue;
+    for(const pot of L.pot){
+      const items=[tent,bag,mat,stove,gas,pot].map(x=>({...x,n:need[x.cat]}));
+      const kg=items.reduce((s,x)=>s+x.kg*x.n,0);
+      if(c.walk&&kg/c.people>6)continue;
+      all.push({items,kg,total:items.reduce((s,x)=>s+x.price*x.n,0),score:tent.q*3+bag.q*3+mat.q*2+stove.q+gas.q+pot.q});
+    }}
+  if(!all.length)return{kits:[],empty:[],heavy:true};
+  const fit=all.filter(k=>k.total<=c.budget);
+  if(!fit.length)return{kits:[],empty:[],min:Math.min(...all.map(k=>k.total))};
+  const cheap=fit.reduce((a,b)=>b.total<a.total||(b.total===a.total&&b.score>a.score)?b:a);
+  const best=fit.reduce((a,b)=>b.score>a.score||(b.score===a.score&&b.total<a.total)?b:a);
+  return{kits:cheap===best?[cheap]:[cheap,best],empty:[]};
+}
+const W={один:1,одна:1,одного:1,двое:2,два:2,двоих:2,вдвоем:2,трое:3,три:3,троих:3,втроем:3,четверо:4,четыре:4,четверых:4,вчетвером:4,пятеро:5,пять:5,пятерых:5,шестеро:6,шесть:6,шестерых:6};
+// Понимает обычную фразу. ask = какой вопрос был задан последним
+function parse(text,c={},ask){
+  const t=text.toLowerCase().replace(/ё/g,"е").replace(/(\d)[\s\u00a0](?=\d{3}(\D|$))/g,"$1"),r={...c};let m;
+  const num="(\\d+|"+Object.keys(W).join("|")+")",v=x=>W[x]||+x;
+  if(m=t.match(new RegExp("(?:^|[^а-я\\d])"+num+"\\s*(?:-?х)?\\s*(?:чел|взросл|друз|люд|турист)")))r.people=v(m[1]);
+  else if(m=t.match(/(?:^|[^а-я])(вдвоем|втроем|вчетвером|двое|трое|четверо|пятеро|шестеро|двоих|троих|четверых|пятерых|шестерых)/))r.people=W[m[1]];
+  else if(/(?:^|[^а-я])(один|одна|одного)(?![а-я])(?!\s*(ноч|дн|ден))/.test(t))r.people=1;
+  if(m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:тыс|к(?![а-я])|т\.?\s?р)/))r.budget=Math.round(parseFloat(m[1].replace(",","."))*1000);
+  else if(m=t.match(/(\d{4,7})/))r.budget=+m[1];
+  if(m=t.match(new RegExp(num+"\\s*ноч")))r.nights=v(m[1]);
+  else if(m=t.match(new RegExp(num+"\\s*(?:дн|ден|сут)")))r.nights=Math.max(1,v(m[1])-1);
+  else if(/на выходные/.test(t))r.nights=2; else if(/на ночь|с ночевкой/.test(t))r.nights=1; else if(/на неделю/.test(t))r.nights=6;
+  if(m=t.match(/(-|−|минус\s*|\+|плюс\s*)?(\d{1,2})\s*(?:°|град)/))r.temp=(/-|−|минус/.test(m[1]||"")?-1:1)*+m[2];
+  else if(/зим|январ|феврал|декабр/.test(t))r.temp=-15; else if(/июн|июл|август|лет(?:о|ом|н)/.test(t))r.temp=12;
+  else if(/ма[йяе](?![а-я])|сентябр/.test(t))r.temp=5; else if(/осен|октябр|апрел|весн/.test(t))r.temp=0; else if(/ноябр|март/.test(t))r.temp=-5;
+  if(/пешк|пеш|рюкзак|поход/.test(t))r.walk=true; else if(/машин|авто/.test(t))r.walk=false;
+  const bare=t.trim().match(/^(-?\d+|[а-я]+)$/);
+  if(bare&&ask){const x=W[bare[1]]||(/^-?\d+$/.test(bare[1])?+bare[1]:null);
+    if(x!==null){if(ask==="people"&&r.people===undefined)r.people=x;if(ask==="nights"&&r.nights===undefined)r.nights=x;if(ask==="temp"&&r.temp===undefined)r.temp=x;if(ask==="budget"&&r.budget===undefined)r.budget=x<1000?x*1000:x}}
+  return r;
+}
+const ASK=[["people","Сколько вас человек?",["Двое","Трое","Четверо"]],["nights","На сколько ночей едете?",["1 ночь","2 ночи","5 ночей"]],["temp","Когда едете или до скольких градусов бывает ночью?",["Летом","В сентябре","Зимой"]],["walk","Пойдёте пешком или поедете на машине?",["На машине","Пешком"]],["budget","Какой бюджет на весь комплект?",["20 000","35 000","60 000"]]];
+const next=c=>ASK.find(a=>c[a[0]]===undefined);
+
+const $=s=>document.querySelector(s),log=$("#log");let c={},ask=null,last=null;
+const el=(h,k="m")=>{const d=document.createElement("div");d.className=k;d.innerHTML=h;log.append(d);d.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return d};
+const esc=s=>s.replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]));
+const pl=(n,a,b,d)=>n+" "+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:d);
+function btns(list){const d=el("","q");list.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{d.remove();f?f():send(t)};d.append(b)})}
+const sum=()=>`${pl(c.people,"человек","человека","человек")}, ${pl(c.nights,"ночь","ночи","ночей")}, ночью до ${c.temp>0?"+":""}${c.temp}°, ${c.walk?"пешком":"на машине"}, бюджет ${fmt(c.budget)}`;
+function card(k,name){return `<section class="k"><h2>${name}</h2><div class="t">${fmt(k.total)}</div><small>Вес ${k.kg.toFixed(1).replace(".",",")} кг на всех</small><ul>${k.items.map(x=>`<li><span><a href="${x.url}">${x.name}</a>${x.n>1?" × "+x.n:""}</span><span>${fmt(x.price*x.n)}</span></li>`).join("")}</ul></section>`}
+function step(){const q=next(c);if(q){ask=q[0];el(q[1]);return btns(q[2].map(t=>[t]))}ask=null;
+ const r=pick(c);el("Понял так: "+sum()+".");
+ if(!r.kits.length){el(r.empty.length?`Под эти условия в наличии нет: ${r.empty.map(x=>LABEL[x]).join(", ")}. Можно изменить условия или спросить менеджера.`:r.heavy?"Такой комплект слишком тяжёлый, чтобы нести его пешком. Поедете на машине или спросим менеджера?":`В этот бюджет полный комплект не собрать. Самый доступный стоит ${fmt(r.min)}.`);
+  const o=[];if(r.min)o.push(["Взять бюджет "+fmt(r.min),()=>{c.budget=r.min;step()}]);if(r.heavy)o.push(["Поедем на машине",()=>{c.walk=false;step()}]);o.push(["Позвать менеджера",()=>mgr(null)],["Начать заново",reset]);return btns(o)}
+ const two=r.kits.length>1;el(r.kits.map((k,i)=>card(k,!two?"Подходящий комплект":i?"Надёжнее":"Дешевле")).join(""),"ks"+(two?" two":""));
+ if(two){const[a,b]=r.kits,df=b.items.filter((x,i)=>x.id!==a.items[i].id).map(x=>LABEL[x.cat]);el(`Второй дороже на ${fmt(b.total-a.total)}. Лучше в нём: ${df.join(", ")}.`)}else el("По этим условиям подходит один комплект.");
+ btns([...r.kits.map((k,i)=>[two?(i?"Беру надёжнее":"Беру дешевле"):"Беру этот",()=>mgr(k)]),["Изменить бюджет",()=>{delete c.budget;step()}],["Начать заново",reset]])}
+function mgr(k){const d=el(`<p style="margin:0 0 10px">Передать менеджеру условия поездки${k?" и комплект на "+fmt(k.total):""}?</p><label><input type="checkbox"><span>Согласен передать эти данные менеджеру магазина</span></label>`),b=document.createElement("button");b.type="button";b.className="p";b.textContent="Передать";b.disabled=true;d.querySelector("input").onchange=e=>b.disabled=!e.target.checked;
+ b.onclick=()=>{b.remove();d.querySelector("label").remove();el(`Готово. Менеджер увидел бы: ${sum()}${k?". Комплект: "+k.items.map(x=>x.name+(x.n>1?" × "+x.n:"")).join(", ")+", итого "+fmt(k.total):""}. Это пример, поэтому никуда ничего не ушло.`);btns([["Начать заново",reset]])};d.append(b)}
+function send(t){document.querySelectorAll("#log>.q").forEach(x=>x.remove());el(esc(t),"m u");const before=JSON.stringify(c);c=parse(t,c,ask);if(JSON.stringify(c)===before&&next(c)){el("Не разобрал ответ. Напишите проще или нажмите кнопку.")}step()}
+function reset(){c={};ask=null;log.innerHTML="";el("Здравствуйте! Расскажите о поездке одной фразой или отвечайте на вопросы.");btns([["Двое, 2 ночи летом на машине, до 30 000"],["Четверо на выходные в сентябре, машина, 50 000"],["Подобрать по вопросам",step]])}
+$("#f").onsubmit=e=>{e.preventDefault();const t=$("#i").value.trim();if(t){$("#i").value="";send(t)}};
+$("#cat").innerHTML=C.map(x=>`<tr id="${x.id}"><td>${x.name}</td><td>${fmt(x.price)}</td><td class="${x.stock?"":"z"}">${x.stock||"нет"}</td></tr>`).join("");reset();
+</script></body></html>
