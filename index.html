@@ -10,13 +10,13 @@
 <meta property="og:url" content="https://niktikpik.ru/">
 <meta property="og:title" content="NIK TIK PIK">
 <meta property="og:description" content="Танцор и преподаватель litefeet">
-<meta property="og:image" content="https://niktikpik.ru/poster.jpg">
+<meta property="og:image" content="https://niktikpik.ru/og.jpg">
 <meta name="theme-color" content="#0a0a0a">
 <script>if(/^#(plans|program|who|get|author)$/.test(location.hash))location.replace('/course/'+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600&display=swap">
 <style>
-:root{--bk:#0a0a0a;--pp:#e8e6e1;--rd:#d71920;--ln:#3a3a3a;color-scheme:dark}
+:root{--bk:#0a0a0a;--pp:#ededed;--ln:#3a3a3a;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bk);color:#fff;font:400 17px/1.5 "Inter Tight","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -29,26 +29,36 @@ a{color:inherit}
 h2{font-size:clamp(34px,5vw,64px);font-weight:600;line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
 .nav{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:6px 22px;padding-top:calc(14px + env(safe-area-inset-top,0px));font-weight:500}
 .nav a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-.nav button{margin-left:auto;min-width:48px;height:44px;background:none;border:1px solid #fff8;color:#fff;font:600 15px "Inter Tight",sans-serif;cursor:pointer}
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.hero video{position:absolute;right:0;top:0;height:100%;width:42%;object-fit:cover;object-position:50% 60%;filter:grayscale(1) contrast(1.12) brightness(1.18)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0a0a 57%,#0a0a0a00 72%),linear-gradient(#0a0a0a00 55%,#0a0a0ae0)}
-.hero>div{position:relative;z-index:2;padding-bottom:clamp(24px,4vw,52px)}
-h1{font:400 clamp(92px,17.5vw,290px)/.92 Anton,Impact,sans-serif;text-transform:uppercase}
+.nav button{min-width:48px;height:44px;background:none;border:1px solid currentColor;color:inherit;font:600 15px "Inter Tight",sans-serif;cursor:pointer}
+.hero{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:#0a0a0a;background:linear-gradient(#fdfdfd,#f9f9f9 27%,#f2f2f2 54%,#ebebeb 80%,#e8e8e8)}
+.ph{position:absolute;z-index:-1;right:0;top:0;height:100%;width:max(64%,99svh);object-fit:cover;object-position:50% 0;-webkit-mask:linear-gradient(90deg,#0000,#000 5%);mask:linear-gradient(90deg,#0000,#000 5%)}
+.hero .sub{padding-bottom:clamp(24px,4vw,52px)}
+h1{font:400 clamp(92px,min(16vw,36vh),300px)/.94 Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;mix-blend-mode:difference}
 .hero p{font-size:clamp(19px,2vw,26px);line-height:1.3;max-width:24em;margin:18px 0 24px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.b{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;background:var(--rd);color:#fff;font-weight:600;font-size:17px;text-decoration:none;border:2px solid var(--rd)}
-.b.o{background:#0a0a0a80;border-color:#fff}
-.b:hover{filter:brightness(1.12)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;background:#fff;color:#0a0a0a;font-weight:600;font-size:17px;text-decoration:none;border:2px solid #fff}
+.b.o{background:none;color:#fff}
+.b:hover{opacity:.82}
+.hero .b,.cou .b,.ind .b{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
+.hero .b.o{background:#f1f1f1;color:#0a0a0a}
+.lg{font:400 21px/1 Anton,Impact,sans-serif;margin-right:auto}
+.mq{overflow:hidden;padding:clamp(20px,2.6vw,34px) 0;border-bottom:1px solid var(--ln)}
+.run{display:flex;width:max-content;animation:m 32s linear infinite}.mq:hover .run{animation-play-state:paused}
+.run div{display:flex}.run span{font-weight:600;font-size:clamp(24px,3.2vw,44px);letter-spacing:-.03em;padding-right:clamp(40px,5vw,84px);white-space:nowrap}
+@keyframes m{to{transform:translateX(-50%)}}
+.num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,5vw,80px);padding-block:clamp(44px,6vw,88px)}
+.num b{display:block;font:400 clamp(72px,11vw,176px)/1 Anton,Impact,sans-serif}.num span{display:block;max-width:15em;margin-top:10px;font-size:18px;line-height:1.35}
+.vid>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin-top:clamp(24px,4vw,48px)}
+.vid video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#161616;filter:grayscale(1)}
 .me{background:var(--pp);color:#111;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,96px);align-items:center}
 .me img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) contrast(1.08)}
 .me p{margin-top:20px;max-width:34em;font-size:18px}
 .me ul{margin-top:32px;border-top:2px solid #111}
 .me li{padding:13px 0;border-bottom:1px solid #1115;font-weight:600;font-size:clamp(17px,1.7vw,21px);line-height:1.25}
 .me li span{font-weight:400;color:#55524c}
-.ind{background:var(--rd)}
-.acc{margin-top:clamp(24px,4vw,48px);border-bottom:2px solid #fff}
-details{border-top:2px solid #fff}
+.ind{background:var(--pp);color:#0a0a0a}
+.acc{margin-top:clamp(24px,4vw,48px);border-bottom:2px solid #0a0a0a}
+details{border-top:2px solid #0a0a0a}
 summary{display:flex;align-items:center;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;padding:clamp(18px,2.2vw,28px) 48px clamp(18px,2.2vw,28px) 0;cursor:pointer;list-style:none;position:relative}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";position:absolute;right:2px;top:50%;transform:translateY(-54%);font-size:40px;line-height:1}
@@ -58,7 +68,6 @@ summary b{font-weight:500;font-size:clamp(17px,1.7vw,22px)}
 details>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 48px;align-items:end;padding-bottom:30px}
 details p{max-width:36em;font-size:18px}
 details .pk{display:flex;justify-content:space-between;max-width:18em;margin-top:12px}
-.ind .b{background:#fff;border-color:#fff;color:#111}
 .inv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:var(--bk)}
 .inv>div{align-self:center;padding-block:64px}
 .inv img{order:2;width:100%;height:100%;max-height:720px;object-fit:cover;object-position:50% 70%;filter:grayscale(1)}
@@ -68,22 +77,27 @@ details .pk{display:flex;justify-content:space-between;max-width:18em;margin-top
 .cou p{margin:18px 0 28px;max-width:28em;font-size:18px}
 .cou li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:20px;align-items:center;border-top:2px solid #111;padding:14px 0;font-size:18px}
 .cou li:last-child{border-bottom:2px solid #111}
-.cou li b{font:400 clamp(48px,5.4vw,76px)/1 Anton,Impact,sans-serif;color:var(--rd)}
+.cou li b{font:400 clamp(48px,5.4vw,76px)/1 Anton,Impact,sans-serif}
 .rev{background:#141414}
 .rev>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(24px,4vw,44px);align-items:start}
 .rev figure{margin:0}.rev img{width:100%;height:auto;border-radius:14px}
 .sm{margin-top:16px;font-size:15px;color:#a5a39d}
 .ntp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;background:var(--bk)}
-.ntp img{width:100%;height:100%;max-height:760px;object-fit:cover;object-position:50% 40%}
+.ntp img{filter:grayscale(1);width:100%;height:100%;max-height:760px;object-fit:cover;object-position:50% 40%}
 .ntp div{align-self:center;padding-block:56px}
 .ntp p{margin:18px 0 28px;max-width:30em}
 .end h2{font-size:clamp(40px,8vw,112px)}
 .end .cta{margin-top:32px}
 .ft{margin-top:clamp(48px,7vw,96px);padding-top:20px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
 .ft a{min-height:32px}.ft small{flex-basis:100%;font-size:13px;color:#a5a39d}
-@media(max-width:760px){
- .hero video{width:100%;object-position:50% 100%}
- .hero::after{background:linear-gradient(#0a0a0a73,#0a0a0a00 22%,#0a0a0a00 45%,#0a0a0ae6 76%)}
+@media(max-width:960px){
+ .ph{width:100%;height:calc(100% - 130px);object-position:58% 0;-webkit-mask:none;mask:none}
+ .hero .sub{background:#0a0a0a;color:#fff;padding-top:16px}.hero p{margin:0 0 18px}
+ h1{margin-bottom:10px}
+ .hero .b{background:#fff;border-color:#fff;color:#0a0a0a}.hero .b.o{background:none;color:#fff}
+ .nav .lg{display:none}.nav button{margin-left:auto}
+ .num{grid-template-columns:minmax(0,1fr)}.num div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}.num b{font-size:96px}.num span{margin:0}
+ .vid>div{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(5vw,18px));padding-inline:max(5vw,18px)}.vid video{flex:0 0 78%;width:78%;scroll-snap-align:center}
  h1{font-size:clamp(84px,33vw,190px)}
  .cta .b{flex:1 1 100%}
  .me,.ntp{grid-template-columns:minmax(0,1fr)}
@@ -92,26 +106,32 @@ details .pk{display:flex;justify-content:space-between;max-width:18em;margin-top
  .nav{gap:0 15px;font-size:16px}
  .ntp img{height:auto;max-height:none;aspect-ratio:4/5}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.run{animation:none}*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="hero" id="top">
-<nav class="nav g"><a href="#classes" data-en="Classes">Индивы</a><a href="#invite" data-en="Judging">Судейство</a><a href="#course" data-en="Course">Курс</a><a href="https://nowtheprime.ru" target="_blank" rel="noopener">NTP</a><button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button></nav>
-<video src="promo.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="NIK TIK PIK танцует litefeet на сцене"></video>
-<div class="g"><h1>Nik<br>Tik Pik</h1>
-<p data-en="Litefeet dancer and teacher from Russia">Танцор и преподаватель litefeet</p>
-<div class="cta"><a class="b" href="#classes" data-en="Train with me">Взять индиву</a><a class="b o" href="#invite" data-en="Invite me">Сотрудничать</a></div></div>
+<nav class="nav g"><a class="lg" href="#top">NIK TIK PIK</a><a href="#classes" data-en="Classes">Индивы</a><a href="#invite" data-en="Judging">Судейство</a><a href="#course" data-en="Course">Курс</a><a href="https://nowtheprime.ru" target="_blank" rel="noopener">NTP</a><button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button></nav>
+<img class="ph" src="nik.webp" width="1500" height="2004" alt="NIK TIK PIK в чёрном худи и кепке" fetchpriority="high">
+<h1 class="g">Nik<br>Tik Pik</h1>
+<div class="g sub"><p data-en="Litefeet dancer and teacher">Танцор и преподаватель litefeet</p>
+<div class="cta"><a class="b" href="#classes" data-en="Train with me">Взять индиву</a><a class="b o" href="#invite" data-en="Work with me">Сотрудничать</a></div></div>
 </header>
 <main>
+<section class="mq" aria-label="Где я выступал"><div class="run"><div><span data-en="New Dances">«Новые танцы»</span><span data-en="Dance League">«Лига танцев»</span><span data-en="YOUCHAMP">YOUCHAMP</span><span data-en="BEST CHAMP OMSK">BEST CHAMP OMSK</span><span data-en="New Dances">«Новые танцы»</span><span data-en="Dance League">«Лига танцев»</span><span data-en="YOUCHAMP">YOUCHAMP</span><span data-en="BEST CHAMP OMSK">BEST CHAMP OMSK</span></div><div aria-hidden="true"><span data-en="New Dances">«Новые танцы»</span><span data-en="Dance League">«Лига танцев»</span><span data-en="YOUCHAMP">YOUCHAMP</span><span data-en="BEST CHAMP OMSK">BEST CHAMP OMSK</span><span data-en="New Dances">«Новые танцы»</span><span data-en="Dance League">«Лига танцев»</span><span data-en="YOUCHAMP">YOUCHAMP</span><span data-en="BEST CHAMP OMSK">BEST CHAMP OMSK</span></div></div></section>
+<section class="num g"><div><b>11+</b><span data-en="years of dancing">лет в танцах</span></div><div><b>39K</b><span data-en="views on my top video">просмотров у лучшего видео</span></div><div><b>3</b><span data-en="main audiences: USA, India, Russia">страны смотрят больше всего: США, Индия, Россия</span></div></section>
 <section class="me g band" id="me"><img src="author.jpg" width="900" height="1200" alt="NIK TIK PIK в вагоне метро" loading="lazy">
-<div><h2 data-en="Dancing for over 11 years">Танцую больше 11 лет</h2>
-<p data-en="For more than two of them I’ve been developing Litefeet, a style born in Harlem, New York. I battle, perform, build my own routines and teach.">Из них больше двух развиваю лайтфит, стиль из Гарлема, Нью-Йорк. Выхожу на баттлы и сцену, придумываю свои связки и учу других.</p>
+<div><h2 data-en="Who is Nik">Кто такой Ник</h2>
+<p data-en="I’ve been dancing for over 11 years. For more than two of them I’ve been developing Litefeet, a style born in Harlem, New York. I battle, perform, build my own routines and teach.">Танцую больше 11 лет. Из них больше двух развиваю лайтфит, стиль из Гарлема, Нью-Йорк. Выхожу на баттлы и сцену, придумываю свои связки и учу других.</p>
 <ul><li data-en="Multiple-time World and European champion">Многократный чемпион мира и Европы</li>
 <li data-en="Finalist, “New Dances” &lt;span&gt;TNT channel&lt;/span&gt;">Финалист шоу «Новые танцы» <span>на ТНТ</span></li>
 <li data-en="Finalist, “Dance League” &lt;span&gt;Winline&lt;/span&gt;">Финалист «Лиги танцев» <span>Winline</span></li>
 <li data-en="Winner, YOUCHAMP &lt;span&gt;solo&lt;/span&gt;">Победитель YOUCHAMP <span>соло</span></li>
 <li data-en="Winner, BEST CHAMP OMSK &lt;span&gt;solo&lt;/span&gt;">Победитель BEST CHAMP OMSK <span>соло</span></li></ul></div></section>
+<section class="vid g band" id="video"><h2 data-en="Watch me dance">Смотри, как я танцую</h2><div>
+<video src="promo.mp4" poster="poster.jpg" controls playsinline preload="none" aria-label="Выступление на сцене"></video>
+<video src="v-hat.mp4" poster="v-hat.jpg" controls playsinline preload="none" aria-label="Трюк с кепкой"></video>
+<video src="v-foot.mp4" poster="v-foot.jpg" controls playsinline preload="none" aria-label="Связки footwork"></video></div></section>
 <section class="ind g band" id="classes"><h2 data-en="Private classes">Индивы</h2>
 <div class="acc"><details open><summary><h3 data-en="Single class">Просто индива</h3><b data-en="from 2,750 ₽">от 2 750 ₽</b></summary><div><div><p data-en="Online, one on one. I look at how you move, fix what doesn’t work and give you homework. Any level.">Онлайн, один на один. Смотрю, как ты танцуешь, исправляю, что не получается, и даю домашку. Подойдёт с любым уровнем.</p><p class="pk"><span data-en="1 class">1 занятие</span><b data-en="3,000 ₽">3 000 ₽</b></p><p class="pk"><span data-en="4 classes">4 занятия</span><b data-en="11,000 ₽">11 000 ₽</b></p></div><a class="b" href="https://t.me/nik_tik_pik?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B2%D0%B7%D1%8F%D1%82%D1%8C%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D1%83." target="_blank" rel="noopener" data-en="Book a class">Взять индиву</a></div></details>
 <details><summary><h3 data-en="Solo choreography">Постановка соло</h3><b data-en="on request">по договорённости</b></summary><div><div><p data-en="We build a solo around you: music, idea, routines. Then we clean it until it feels solid.">Ставим соло под тебя: музыка, идея, связки. Потом чистим, пока не станет уверенно.</p></div><a class="b" href="https://t.me/nik_tik_pik?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%B8%D1%82%D1%8C%20%D1%81%D0%BE%D0%BB%D0%BE." target="_blank" rel="noopener" data-en="Talk about a solo">Обсудить соло</a></div></details>
@@ -136,8 +156,7 @@ const set=v=>{en=v;for(const e of E)e.innerHTML=v?e.dataset.en:e.dataset.ru;docu
 L.addEventListener('click',()=>{set(!en);try{history.replaceState(null,'',en?'?en':location.pathname)}catch{}});
 if(location.search==='?en')set(true);
 const D=document.querySelectorAll('details');for(const d of D)d.addEventListener('toggle',()=>{if(d.open)for(const o of D)if(o!==d)o.open=false});
-const v=document.querySelector('video');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.autoplay=false;v.pause()}else v.play?.().catch(()=>{});
+const V=document.querySelectorAll('video');for(const v of V)v.addEventListener('play',()=>{for(const o of V)if(o!==v)o.pause()});
 }
 </script>
 </body></html>
