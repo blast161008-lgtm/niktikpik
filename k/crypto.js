@@ -18,10 +18,20 @@ const KC = (() => {
     try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: ub(box.i)}, k, ub(box.c)))); }
     catch (e) { return null; }
   }
+  // Видео: у каждого файла свой случайный ключ, он лежит внутри закрытых данных ученика.
+  async function sealFile(buf) {
+    const raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const k = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+    return {k: b64(raw), i: b64(iv), bytes: await crypto.subtle.encrypt({name: "AES-GCM", iv}, k, buf)};
+  }
+  async function openFile(buf, kB64, iB64) {
+    const k = await crypto.subtle.importKey("raw", ub(kB64), "AES-GCM", false, ["decrypt"]);
+    return crypto.subtle.decrypt({name: "AES-GCM", iv: ub(iB64)}, k, buf);
+  }
   function newCode() {
     const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint32Array(12));
     const s = Array.from(r, x => A[x % A.length]).join("");
     return s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8);
   }
-  return {seal, open, key, salt, norm, newCode};
+  return {seal, open, sealFile, openFile, key, salt, norm, newCode};
 })();

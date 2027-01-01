@@ -43,6 +43,10 @@ textarea{min-height:84px;resize:vertical}
 .chk input{width:22px;height:22px;accent-color:#111}
 .codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .codebox code{font:700 17px ui-monospace,monospace;letter-spacing:.06em;flex:1}
+.up{display:block;margin-bottom:12px}.up .btn{display:flex;align-items:center;justify-content:center;width:100%;position:relative;overflow:hidden;background:#fff;border:1.5px solid var(--line)}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.up .btn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.up progress{width:100%;height:6px;accent-color:#111;margin-top:10px}.up p{margin:6px 0 0;font-size:14px;color:var(--mute)}.up p.bad{color:var(--bad)}
+.done{display:flex;gap:12px;align-items:center;margin:0 44px 12px 0;font-weight:700;font-size:14px}.done img{width:48px;height:64px;object-fit:cover;border-radius:8px;background:#ddd}.done small{display:block;color:var(--mute);font-weight:500}
 .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
 .bar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
 .bar .msg{flex:1;margin:0}
@@ -95,7 +99,7 @@ details.help ol{margin:8px 0 0;padding-left:20px}
 </div>
 <div class="bar" id="bar" hidden><div class="in"><div class="msg" id="saveMsg"></div><button class="btn" id="save">Сохранить</button></div></div>
 
-<script src="../crypto.js"></script>
+<script src="../crypto.js?v=2"></script>
 <script>
 {
 const REPO = "blast161008-lgtm/niktikpik", PATH = "k/data.json", BR = "main";
@@ -105,7 +109,7 @@ const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const today = () => { const d = new Date(); return d.getDate() + " " + MONTHS[d.getMonth()]; };
 
-let token = store.get("kt-token") || "", pw = "", sha = null, file = null, DB = {students: []}, cur = null, dirty = false;
+let token = store.get("kt-token") || "", pw = "", sha = null, file = null, DB = {students: []}, cur = null, dirty = false, busy = false, trash = [];
 if (token) $("tokWrap").hidden = true;
 
 const b64u = s => btoa(unescape(encodeURIComponent(s)));
@@ -157,12 +161,12 @@ $("add").addEventListener("click", () => {
   DB.students.push({code: KC.newCode(), data: {name: "Новый ученик", pack: {total: 4, done: 0, month: "", paid: false}, next: "", hw: [], goals: {main: "", by: "", steps: [], small: []}, progress: {good: [], work: [], note: ""}, lessons: [], videos: []}});
   dirty = true; edit(DB.students.length - 1);
 });
-$("back").addEventListener("click", showList);
-$("logout").addEventListener("click", () => { pw = ""; DB = {students: []}; $("pw").value = ""; screen("s-login"); });
+$("back").addEventListener("click", () => busy ? setMsg("Дождись, пока видео загрузится.", true) : showList());
+$("logout").addEventListener("click", () => { if (busy) return; pw = ""; DB = {students: []}; $("pw").value = ""; screen("s-login"); });
 $("del").addEventListener("click", () => {
-  const s = DB.students[cur]; if (!s) return;
+  const s = DB.students[cur]; if (!s || busy) return;
   if ($("del").dataset.sure !== "1") { $("del").dataset.sure = "1"; $("del").textContent = "Точно удалить?"; return; }
-  DB.students.splice(cur, 1); dirty = true; showList(); setMsg("Ученик удалён. Нажми «Сохранить».");
+  (s.data.videos || []).forEach(v => v.f && trash.push(v.f)); DB.students.splice(cur, 1); dirty = true; showList(); setMsg("Ученик удалён. Нажми «Сохранить».");
 });
 $("copyCode").addEventListener("click", async () => { try { await navigator.clipboard.writeText(DB.students[cur].code); $("copyCode").textContent = "Скопировано"; } catch (e) { $("copyCode").textContent = "Выдели вручную"; } });
 
@@ -179,11 +183,17 @@ function input(path, label, type, val) {
 const LISTS = {
   hw: {title: "Домашка на неделю", add: "+ Задание", blank: () => ({t: "", d: ""}), cols: [["t", "Задание"], ["d", "Подробности", "area"]]},
   lessons: {title: "Уроки", add: "+ Новый урок", top: true, blank: d => ({n: (d.lessons || []).reduce((m, l) => Math.max(m, +l.n || 0), 0) + 1, date: today(), title: "", text: "", moves: []}), cols: [["n", "Номер", "number"], ["date", "Дата"], ["title", "Тема"], ["text", "Что прошли", "area"], ["moves", "Движения (через запятую)", "csv"]]},
-  videos: {title: "Видео", add: "+ Видео", blank: () => ({title: "", len: "", lesson: "", url: ""}), cols: [["title", "Название"], ["url", "Ссылка (YouTube, Диск, Telegram)"], ["lesson", "К какому уроку"], ["len", "Длительность, например 1:20"]]}
+  videos: {title: "Видео", add: "+ Видео", top: true, blank: () => ({title: "", len: "", lesson: "", url: ""}), cols: [["title", "Название"], ["url", "Или ссылка (YouTube, Диск, Telegram)"], ["lesson", "К какому уроку"], ["len", "Длительность, например 1:20"]]}
 };
+const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace(".", ",") + " МБ";
+function upBlock(it, i) {
+  if (it.f) return `<div class="done">${it.p ? `<img src="${esc(it.p)}" alt="">` : ""}<div>Видео загружено<small>${esc([it.len, mb(it.sz || 0)].filter(Boolean).join(" · "))}</small></div></div>`;
+  return `<div class="up"><label class="btn small">Загрузить видео с телефона<input type="file" accept="video/*" data-up="${i}"></label></div>`;
+}
+function used() { return DB.students.reduce((a, s) => a + (s.data.videos || []).reduce((b, v) => b + (v.sz || 0), 0), 0); }
 function listBlock(key, d) {
   const L = LISTS[key], arr = d[key] || [];
-  return `<div class="sec"><h2>${L.title}</h2>${arr.map((it, i) => `<div class="row"><button class="x" type="button" data-rm="${key}" data-i="${i}" aria-label="Удалить">×</button>${L.cols.map(([k, l, t]) => t === "csv" ? `<label class="f"><span>${esc(l)}</span><input type="text" data-l="${key}" data-i="${i}" data-k="${k}" data-csv="1" value="${esc((it[k] || []).join(", "))}"></label>` : t === "area" ? `<label class="f"><span>${esc(l)}</span><textarea data-l="${key}" data-i="${i}" data-k="${k}">${esc(it[k])}</textarea></label>` : `<label class="f"><span>${esc(l)}</span><input ${t === "number" ? 'type="number" inputmode="numeric"' : 'type="text"'} data-l="${key}" data-i="${i}" data-k="${k}" value="${esc(it[k])}"></label>`).join("")}</div>`).join("")}<button class="btn ghost small" type="button" data-add="${key}">${L.add}</button></div>`;
+  return `<div class="sec"><h2>${L.title}</h2>${arr.map((it, i) => `<div class="row"><button class="x" type="button" data-rm="${key}" data-i="${i}" aria-label="Удалить">×</button>${key === "videos" ? upBlock(it, i) : ""}${L.cols.filter(([k]) => !(it.f && (k === "url" || k === "len"))).map(([k, l, t]) => t === "csv" ? `<label class="f"><span>${esc(l)}</span><input type="text" data-l="${key}" data-i="${i}" data-k="${k}" data-csv="1" value="${esc((it[k] || []).join(", "))}"></label>` : t === "area" ? `<label class="f"><span>${esc(l)}</span><textarea data-l="${key}" data-i="${i}" data-k="${k}">${esc(it[k])}</textarea></label>` : `<label class="f"><span>${esc(l)}</span><input ${t === "number" ? 'type="number" inputmode="numeric"' : 'type="text"'} data-l="${key}" data-i="${i}" data-k="${k}" value="${esc(it[k])}"></label>`).join("")}</div>`).join("")}<button class="btn ghost small" type="button" data-add="${key}">${L.add}</button>${key === "videos" ? `<p class="mark" style="margin:12px 0 0">Место под видео всех учеников: ${mb(used())} из 700 МБ</p>` : ""}</div>`;
 }
 function edit(i) {
   cur = i; const s = DB.students[i], d = s.data; $("del").dataset.sure = ""; $("del").textContent = "Удалить";
@@ -199,6 +209,7 @@ function edit(i) {
   screen("s-edit");
 }
 $("form").addEventListener("input", e => {
+  if (e.target.type === "file") return;
   const t = e.target, d = DB.students[cur].data; dirty = true; setMsg("");
   if (t.dataset.p) { let v = t.type === "checkbox" ? t.checked : t.type === "number" ? (+t.value || 0) : t.value; if (t.dataset.lines) v = t.value.split("\n").map(x => x.trim()).filter(Boolean); set(d, t.dataset.p, v); if (t.dataset.p === "name") $("edName").textContent = v || "Без имени"; }
   else if (t.dataset.l) { const it = d[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.dataset.csv ? t.value.split(",").map(x => x.trim()).filter(Boolean) : t.type === "number" ? (+t.value || 0) : t.value; }
@@ -207,15 +218,15 @@ $("form").addEventListener("input", e => {
 });
 $("form").addEventListener("click", e => {
   const t = e.target, d = DB.students[cur] && DB.students[cur].data; if (!d) return;
-  if (t.dataset.add) { const L = LISTS[t.dataset.add]; d[t.dataset.add] = d[t.dataset.add] || []; d[t.dataset.add][L.top ? "unshift" : "push"](L.blank(d)); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
-  else if (t.dataset.rm) { d[t.dataset.rm].splice(+t.dataset.i, 1); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
+  if (t.dataset.add) { if (busy) return setMsg("Дождись, пока видео загрузится.", true); const L = LISTS[t.dataset.add]; d[t.dataset.add] = d[t.dataset.add] || []; d[t.dataset.add][L.top ? "unshift" : "push"](L.blank(d)); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
+  else if (t.dataset.rm) { if (busy) return setMsg("Дождись, пока видео загрузится.", true); const gone = d[t.dataset.rm][+t.dataset.i]; if (gone && gone.f) trash.push(gone.f); d[t.dataset.rm].splice(+t.dataset.i, 1); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
   else if (t.id === "addStep") { d.goals.steps.push({t: "", done: false}); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
   else if (t.dataset.rmstep) { d.goals.steps.splice(+t.dataset.rmstep, 1); dirty = true; const y = scrollY; edit(cur); scrollTo(0, y); }
 });
 function setMsg(t, bad) { const m = $("saveMsg"); m.textContent = t; m.className = "msg" + (bad ? " bad" : ""); }
 
-$("save").addEventListener("click", async () => {
-  $("save").disabled = true; setMsg("Сохраняю…");
+async function save() {
+  $("save").disabled = true; setMsg("Сохраняю…"); let ok = false;
   try {
     const vs = KC.salt(), cs = (file && file.coach && file.coach.s) || KC.salt();
     const items = [];
@@ -226,14 +237,109 @@ $("save").addEventListener("click", async () => {
     const put = async () => gh("PUT", {message: "Кабинеты: обновление", content: b64u(JSON.stringify(next)), sha, branch: BR});
     let r;
     try { r = await put(); } catch (err) { if (err.status === 409 || err.status === 422) { await load(); r = await put(); } else throw err; }
-    sha = r.content.sha; file = next; dirty = false;
+    sha = r.content.sha; file = next; dirty = false; ok = true;
+    for (const f of trash.splice(0)) { try { const j = await ghFile("GET", f); await ghFile("DELETE", f, {message: "Видео удалено", sha: j.sha, branch: BR}); } catch (e) {} }
     setMsg("Сохранено. У учеников обновится через 1–2 минуты.");
   } catch (err) {
     setMsg(err.status === 401 || err.status === 403 ? "Ключ GitHub не подошёл или истёк." : "Не сохранилось. Проверь интернет и нажми ещё раз.", true);
   }
   $("save").disabled = false;
+  return ok;
+}
+$("save").addEventListener("click", () => busy ? setMsg("Дождись, пока видео загрузится.", true) : save());
+
+/* --- видео с телефона: сжать, зашифровать, положить на сайт --- */
+const MAX = 40 * 1048576, ROOM = 700 * 1048576;
+async function ghFile(method, name, body) {
+  const q = method === "GET" ? `?ref=${BR}&t=${Date.now()}` : "";
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/k/v/${name}${q}`, {method, headers: {Authorization: "Bearer " + token, Accept: "application/vnd.github+json"}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { const e = new Error("gh " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+const wait = (el, ok, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error("timeout")), ms); el.addEventListener(ok, () => { clearTimeout(t); res(); }, {once: true}); el.addEventListener("error", () => { clearTimeout(t); rej(new Error("media")); }, {once: true}); });
+async function openVideo(blob) {
+  const v = document.createElement("video"); v.playsInline = true; v.preload = "auto"; v.muted = true; v.src = URL.createObjectURL(blob);
+  v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"; document.body.append(v); v.load();
+  try { if (v.readyState < 2) await wait(v, "loadeddata", 20000); } catch (e) { closeVideo(v); throw e; }
+  return v;
+}
+function closeVideo(v) { v.pause(); URL.revokeObjectURL(v.src); v.remove(); }
+function shot(v, w, q) { const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * v.videoHeight / v.videoWidth) || w; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); }
+const TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"];
+async function squeeze(v, ac, tick, ask) {
+  const type = window.MediaRecorder && TYPES.find(t => MediaRecorder.isTypeSupported(t));
+  const c = document.createElement("canvas");
+  if (!type || !c.captureStream) throw new Error("no recorder");
+  const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight), 720 / Math.min(v.videoWidth, v.videoHeight));
+  c.width = Math.round(v.videoWidth * k / 2) * 2; c.height = Math.round(v.videoHeight * k / 2) * 2;
+  const g = c.getContext("2d"); g.drawImage(v, 0, 0, c.width, c.height);
+  const st = c.captureStream(30);
+  if (ac) { try { const src = ac.createMediaElementSource(v), out = ac.createMediaStreamDestination(); src.connect(out); out.stream.getAudioTracks().forEach(t => st.addTrack(t)); v.muted = false; } catch (e) {} }
+  const rec = new MediaRecorder(st, {mimeType: type, videoBitsPerSecond: 1800000, audioBitsPerSecond: 96000}), parts = [];
+  rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  const stopped = new Promise((res, rej) => { rec.onstop = res; rec.onerror = () => rej(new Error("rec")); });
+  let live = true, seen = -1, still = Date.now();
+  const draw = () => { if (!live) return; g.drawImage(v, 0, 0, c.width, c.height); tick(v.currentTime / v.duration); requestAnimationFrame(draw); };
+  v.currentTime = 0;
+  try { await v.play(); } catch (e) { if (e.name !== "NotAllowedError") throw e; await ask(() => { if (ac) ac.resume(); return v.play(); }); }
+  rec.start(1000);
+  try {
+    draw();
+    await new Promise((res, rej) => { const t = setInterval(() => {
+      if (v.ended) { clearInterval(t); return res(); }
+      if (v.currentTime !== seen) { seen = v.currentTime; still = Date.now(); }
+      else if (Date.now() - still > 8000) { clearInterval(t); rej(new Error("stuck")); }
+    }, 200); });
+  } finally { live = false; if (rec.state !== "inactive") rec.stop(); }
+  await stopped; st.getTracks().forEach(t => t.stop());
+  const b = new Blob(parts, {type: type.split(";")[0]});
+  if (b.size < 2000) throw new Error("empty");
+  return b;
+}
+const toB64 = buf => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result.slice(f.result.indexOf(",") + 1)); f.onerror = rej; f.readAsDataURL(new Blob([buf])); });
+$("form").addEventListener("change", async e => {
+  const t = e.target; if (t.dataset.up == null || !t.files[0]) return;
+  const src = t.files[0], box = t.closest(".up"), it = DB.students[cur].data.videos[+t.dataset.up];
+  if (busy) return;
+  busy = true;
+  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (x) {}
+  box.innerHTML = `<progress max="1" value="0"></progress><p></p>`;
+  const bar = box.querySelector("progress"), say = (m, bad) => { const p = box.querySelector("p"); p.textContent = m; p.className = bad ? "bad" : ""; };
+  let v = null, lock = null, ok = false;
+  try {
+    try { lock = await navigator.wakeLock.request("screen"); } catch (x) {}
+    say("Открываю видео…");
+    let blob = src, dur = 0, pic = "";
+    try { v = await openVideo(src); dur = v.duration; } catch (x) { v = null; }
+    if (v) {
+      try { v.currentTime = Math.min(1, dur / 3); await wait(v, "seeked", 5000); pic = shot(v, 180, .55); } catch (x) {}
+      const mp4 = /mp4/.test(src.type);
+      if (!mp4 || src.size > 6 * 1048576) {
+        try { blob = await squeeze(v, ac, q => { bar.value = q * .7; say(`Сжимаю: ${Math.round(q * 100)}%. Не закрывай страницу.`); }, go => new Promise((res, rej) => { say("Видео готово к загрузке."); const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.style.marginTop = "10px"; b.textContent = "Начать загрузку"; b.onclick = () => { b.remove(); go().then(res, rej); }; box.append(b); })); if (mp4 && blob.size > src.size) blob = src; }
+        catch (x) { blob = src; }
+      }
+    }
+    if (blob.size > MAX) throw new Error("big");
+    if (used() + blob.size > ROOM) throw new Error("room");
+    bar.value = .75; say("Закрываю ключом ученика…");
+    const box2 = await KC.sealFile(await blob.arrayBuffer());
+    const name = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("") + ".bin";
+    bar.value = .8; say(`Загружаю ${mb(blob.size)}…`);
+    await ghFile("PUT", name, {message: "Видео для кабинета", content: await toB64(box2.bytes), branch: BR});
+    Object.assign(it, {f: name, k: box2.k, i: box2.i, m: (blob.type || "video/mp4").split(";")[0].replace("quicktime", "mp4"), sz: blob.size, p: pic, url: ""});
+    if (isFinite(dur) && dur) it.len = Math.floor(dur / 60) + ":" + String(Math.round(dur % 60) % 60).padStart(2, "0");
+    if (!it.title) it.title = "Видео " + today();
+    dirty = true; ok = true;
+  } catch (err) {
+    bar.remove();
+    say(err.message === "big" ? "Видео слишком тяжёлое. Обрежь его до минуты или двух." : err.message === "room" ? "Место под видео закончилось. Удали старые." : err.status === 401 || err.status === 403 ? "Ключ GitHub не подошёл или истёк." : "Не загрузилось. Проверь интернет и попробуй ещё раз.", true);
+    box.insertAdjacentHTML("beforeend", upBlock({}, +t.dataset.up));
+  }
+  if (v) closeVideo(v); if (ac) ac.close().catch(() => {}); if (lock) lock.release().catch(() => {});
+  busy = false;
+  if (ok) { const y = scrollY; edit(cur); scrollTo(0, y); await save(); }
 });
-addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+addEventListener("beforeunload", e => { if (dirty || busy) { e.preventDefault(); e.returnValue = ""; } });
 }
 </script>
 </body>
